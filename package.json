@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "client": "^0.0.1",
+    "clint": "^0.0.6",
+    "server": "^1.0.42"
+  }
+}

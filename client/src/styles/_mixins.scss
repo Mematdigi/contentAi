@@ -1,50 +1,96 @@
 // =========================================================================
-// Mixins
+// ADVANCED MIXINS (Upgraded & Dynamic)
 // =========================================================================
 
-@mixin glass-card {
-  background: var(--surface);
+// 1. TRUE GLASSMORPHISM CARD
+// Added backdrop-filter for the real glass blur effect
+@mixin glass-card($bg: var(--surface), $blur: 16px) {
+  background: $bg;
+  backdrop-filter: blur($blur);
+  -webkit-backdrop-filter: blur($blur);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--card-shadow, 0 8px 32px rgba(0, 0, 0, 0.1));
 }
 
-@mixin gradient-text {
-  background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
+// 2. DYNAMIC GRADIENT TEXT
+// Linked to your global root variable so it adapts to light/dark themes
+@mixin gradient-text($gradient: var(--brand-gradient, linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%))) {
+  background: $gradient;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
 
-@mixin scrollbar {
+// 3. FLEXIBLE SCROLLBAR
+// Parameters added so you can easily change size for different elements
+@mixin scrollbar($size: 8px, $thumb-bg: var(--border), $hover-bg: var(--text-muted)) {
   &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: $size;
+    height: $size;
   }
   &::-webkit-scrollbar-track {
     background: transparent;
   }
   &::-webkit-scrollbar-thumb {
-    background: var(--border);
+    background: $thumb-bg;
     border-radius: 6px;
+    transition: background 0.3s ease;
   }
   &::-webkit-scrollbar-thumb:hover {
-    background: var(--text-muted);
+    background: $hover-bg;
   }
 }
 
-@mixin focus-ring {
+// 4. ACCESSIBLE FOCUS RING
+// Removed hardcoded purple color to use your theme's brand color
+@mixin focus-ring($color: var(--brand, #7c3aed), $offset: 2px) {
   &:focus-visible {
-    outline: 2px solid #7c3aed;
-    outline-offset: 2px;
+    outline: 2px solid $color;
+    outline-offset: $offset;
   }
 }
 
-// Truncate to N lines
-@mixin clamp-lines($n) {
-  display: -webkit-box;
-  -webkit-line-clamp: $n;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+// 5. TEXT TRUNCATION (Enhanced)
+// Works for multi-line clamp, but also has a clean fallback for single line
+@mixin clamp-lines($lines: 1) {
+  @if $lines == 1 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  } @else {
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+// =========================================================================
+// NEW PREMIUM ADDITIONS
+// =========================================================================
+
+// 6. HOVER LIFT EFFECT
+// Instantly makes any card or button feel premium on hover
+@mixin hover-lift($y: -4px) {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+  &:hover {
+    transform: translateY($y);
+    box-shadow: var(--card-shadow);
+  }
+}
+
+// 7. RESPONSIVE MEDIA QUERIES MANAGER
+// Keeps your responsive code super clean
+@mixin respond-to($breakpoint) {
+  @if $breakpoint == mobile {
+    @media (max-width: 768px) { @content; }
+  }
+  @else if $breakpoint == tablet {
+    @media (max-width: 992px) { @content; }
+  }
+  @else if $breakpoint == desktop {
+    @media (max-width: 1200px) { @content; }
+  }
 }

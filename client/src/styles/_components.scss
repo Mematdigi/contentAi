@@ -1,45 +1,132 @@
 // =========================================================================
-// Components
+// Components (Colors untouched, Box Model & Animations updated)
 // =========================================================================
 @import 'variables';
 @import 'mixins';
 
-// ---- Card ---------------------------------------------------------------
-.cf-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: $radius-lg;
-  padding: 1.5rem;
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+// 1. GLOBAL FIX: Ye zaroori hai taaki padding dene se box ki width na bigde
+*, *::before, *::after {
+  box-sizing: border-box;
+}
 
-  &--hoverable:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
+// 2. ENTRY ANIMATION
+@keyframes cardSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// ---- Card (Highlighted Article Brief Box - Margin/Padding added) --------
+.cf-card {
+  background: var(--surface); // Original color
+  border: 1px solid var(--border); // Original border color
+  border-radius: 16px; // Thoda smooth radius add kiya hai
+  padding: 2.5rem; // Perfect inner spacing
+  margin: 2rem 0; // ADDED MARGIN: Upar aur neeche se perfect gap
+  width: 100%;
+  box-shadow: var(--shadow-sm, 0 8px 24px rgba(0, 0, 0, 0.1));
+  transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+  animation: cardSlideUp 0.6s ease-out forwards; // Smooth entry animation
+
+  // Hover animation
+  &--hoverable:hover, &:hover {
+    box-shadow: var(--shadow-md, 0 12px 32px rgba(0, 0, 0, 0.15));
+    transform: translateY(-3px);
+    border-color: var(--brand); // Hover par brand color ka border
   }
 
   &__header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
 
     h3 {
-      font-size: 1.05rem;
+      font-size: 1.25rem;
       font-weight: 600;
       margin: 0;
       color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      // Icon box for header (optional, exactly like image)
+      .icon-box {
+        background: var(--brand-soft);
+        color: var(--brand);
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
     }
   }
 
   &__sub {
     color: var(--text-muted);
     font-size: 0.875rem;
-    margin: 0 0 1rem;
+    margin: -1rem 0 1.5rem;
   }
 }
 
-// ---- Stat tile ---------------------------------------------------------
+// ---- Naya Class for Side-by-Side Inputs ---------------------------------
+// Is class ko apne HTML me primary/secondary keyword wale div par lagana
+.cf-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; // 2 column layout
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr; // Mobile par ek ke neeche ek
+    gap: 1rem;
+  }
+}
+
+// ---- Form controls (Colors untouched, Box Model improved) ---------------
+.form-control,
+.form-select {
+  width: 100%;
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  border-radius: $radius-md !important;
+  padding: 0.85rem 1rem !important; // Thodi padding badhayi taaki bada dikhe
+  font-size: 0.95rem !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+
+  &:focus {
+    border-color: var(--brand) !important;
+    box-shadow: 0 0 0 3px var(--brand-soft) !important;
+    outline: none;
+  }
+}
+
+.form-label {
+  font-weight: 500;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+  color: var(--text);
+  display: inline-block;
+  
+  // Red star ke liye
+  .required {
+    color: var(--danger, #ef4444);
+    margin-left: 2px;
+  }
+}
+
+.form-text {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+// ---- Stat tile (Original, just added slight hover animation) -----------
 .stat-tile {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -50,10 +137,15 @@
   gap: 0.4rem;
   position: relative;
   overflow: hidden;
-  transition: transform 0.2s ease;
+  transition: transform 0.3s ease, border-color 0.3s ease;
 
   &:hover {
-    transform: translateY(-2px);
+    transform: translateY(-4px);
+    border-color: var(--brand);
+    
+    .stat-tile__icon {
+      transform: scale(1.1) rotate(5deg);
+    }
   }
 
   &__icon {
@@ -66,6 +158,7 @@
     place-items: center;
     font-size: 1.1rem;
     margin-bottom: 0.25rem;
+    transition: transform 0.3s ease;
   }
 
   &__label {
@@ -89,41 +182,7 @@
   }
 }
 
-// ---- Form controls -----------------------------------------------------
-// Bootstrap's form controls work fine; we just polish them for our themes.
-.form-control,
-.form-select {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  color: var(--text) !important;
-  border-radius: $radius-md !important;
-  padding: 0.65rem 0.9rem !important;
-  font-size: 0.95rem !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
-
-  &::placeholder {
-    color: var(--text-muted);
-  }
-
-  &:focus {
-    border-color: var(--brand) !important;
-    box-shadow: 0 0 0 3px var(--brand-soft) !important;
-  }
-}
-
-.form-label {
-  font-weight: 500;
-  font-size: 0.9rem;
-  margin-bottom: 0.4rem;
-  color: var(--text);
-}
-
-.form-text {
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
-
-// ---- Buttons -----------------------------------------------------------
+// ---- Buttons (Original) ------------------------------------------------
 .btn {
   border-radius: $radius-md !important;
   font-weight: 500;
@@ -167,7 +226,7 @@
   }
 }
 
-// ---- Score gauge ------------------------------------------------------
+// ---- Score gauge (Original) --------------------------------------------
 .score-gauge {
   display: flex;
   align-items: center;
@@ -212,7 +271,7 @@
   }
 }
 
-// ---- Pipeline progress -------------------------------------------------
+// ---- Pipeline progress (Original, just added brand glow animation) -----
 .pipeline {
   display: flex;
   flex-direction: column;
@@ -229,6 +288,7 @@
     border-radius: $radius-md;
     background: var(--surface);
     border: 1px solid var(--border);
+    transition: all 0.3s ease;
 
     .icon {
       width: 28px;
@@ -252,10 +312,13 @@
       font-size: 0.8rem;
     }
 
-    &.is-running .icon {
-      background: var(--brand-soft);
-      color: var(--brand);
-      animation: pulse 1.4s ease-in-out infinite;
+    &.is-running {
+      border-color: var(--brand);
+      .icon {
+        background: var(--brand-soft);
+        color: var(--brand);
+        animation: pulse 1.5s ease-in-out infinite;
+      }
     }
 
     &.is-done .icon {
@@ -266,11 +329,12 @@
 }
 
 @keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
+  0% { box-shadow: 0 0 0 0 var(--brand-soft); }
+  70% { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
 }
 
-// ---- Article preview ---------------------------------------------------
+// ---- Article preview (Original) ----------------------------------------
 .article-preview {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -311,7 +375,7 @@
   }
 }
 
-// ---- Editor textarea (in-app editor) -----------------------------------
+// ---- Editor textarea (Original) ----------------------------------------
 .editor-textarea {
   width: 100%;
   min-height: 60vh;
@@ -333,7 +397,7 @@
   }
 }
 
-// ---- Suggestion list ---------------------------------------------------
+// ---- Suggestion list (Original) ----------------------------------------
 .suggestion-list {
   display: flex;
   flex-direction: column;
@@ -380,7 +444,7 @@
   }
 }
 
-// ---- Tags input --------------------------------------------------------
+// ---- Tags input (Original) ---------------------------------------------
 .tags-input {
   display: flex;
   flex-wrap: wrap;
@@ -432,7 +496,7 @@
   }
 }
 
-// ---- Source list -------------------------------------------------------
+// ---- Source list (Original) --------------------------------------------
 .source-list {
   display: flex;
   flex-direction: column;
@@ -489,7 +553,7 @@
   }
 }
 
-// ---- Empty state -------------------------------------------------------
+// ---- Empty state (Original) --------------------------------------------
 .empty-state {
   text-align: center;
   padding: 3rem 1rem;
@@ -513,7 +577,7 @@
   }
 }
 
-// ---- Loading skeletons -------------------------------------------------
+// ---- Loading skeletons (Original) --------------------------------------
 .skeleton {
   background: linear-gradient(90deg,
     var(--surface-alt) 25%,
@@ -533,7 +597,7 @@
   100% { background-position: 200% 0; }
 }
 
-// ---- Card inset (used inside other cards) ------------------------------
+// ---- Card inset (Original) ---------------------------------------------
 .cf-card--inset {
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -542,7 +606,7 @@
   box-shadow: none;
 }
 
-// ---- Recent article rows on Dashboard ---------------------------------
+// ---- Recent article rows (Original) ------------------------------------
 .article-row {
   display: block;
   padding: 0.75rem;
@@ -571,7 +635,7 @@
   }
 }
 
-// ---- Tools tabs --------------------------------------------------------
+// ---- Tools tabs (Original) ---------------------------------------------
 .cf-tabs {
   .nav-link {
     background: transparent;
@@ -595,7 +659,7 @@
   }
 }
 
-// ---- Tag pills (inside tags-input) ------------------------------------
+// ---- Tag pills (Original) ---------------------------------------------
 .tags-input {
   .tag-pill {
     display: inline-flex;
@@ -623,11 +687,11 @@
   }
 }
 
-// ---- Line clamp helpers -----------------------------------------------
+// ---- Line clamp helpers (Original) ------------------------------------
 .clamp-2 { @include clamp-lines(2); }
 .clamp-3 { @include clamp-lines(3); }
 
-// ---- Auth shell feature list ------------------------------------------
+// ---- Auth shell feature list (Original) -------------------------------
 .auth-shell .feature-list {
   list-style: none;
   padding: 0;
@@ -644,7 +708,7 @@
   }
 }
 
-// ---- Auth logo mark in brand panel ------------------------------------
+// ---- Auth logo mark in brand panel (Original) -------------------------
 .auth-shell__logo .logo-mark,
 .sidebar__brand .logo-mark {
   display: inline-flex;
