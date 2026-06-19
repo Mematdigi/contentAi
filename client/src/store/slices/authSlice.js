@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import api from '../../services/api';
+import api from '../../services/api'; // ध्यान दें: आपका api path सही होना चाहिए
 
 // ---- Hydrate from localStorage (so refreshes don't sign out) -----------
 const persistedUser = (() => {
@@ -65,6 +65,13 @@ const authSlice = createSlice({
       state.user = { ...state.user, ...action.payload };
       localStorage.setItem('cf_user', JSON.stringify(state.user));
     },
+    // 🟢 NEW UPDATE: Sidebar का वर्ड काउंट तुरंत अपडेट करने के लिए
+    updateUserWords(state, action) {
+      if (state.user) {
+        state.user.wordsUsed = action.payload; // Redux state को अपडेट करें
+        localStorage.setItem('cf_user', JSON.stringify(state.user)); // LocalStorage को भी अपडेट कर दें
+      }
+    }
   },
   extraReducers: (builder) => {
     const fulfill = (state, action) => {
@@ -97,5 +104,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, updateUserLocal } = authSlice.actions;
+// 🟢 NEW UPDATE: updateUserWords को यहाँ से export करना बहुत ज़रूरी है
+export const { logout, updateUserLocal, updateUserWords } = authSlice.actions;
 export default authSlice.reducer;

@@ -144,6 +144,98 @@
   }
 }
 
+//tools card scss code 
+@keyframes bodySlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cf-body {
+  // Spacing
+  margin: 2rem 15px;
+  width: calc(100% - 30px);
+  box-sizing: border-box;
+
+  // Appearance
+  border-radius: 16px;
+  transition: all 0.35s ease;
+  animation: bodySlideUp 0.7s ease forwards;
+
+  // Hover Effect
+  &:hover {
+    transform: translateY(-4px);
+  }
+
+  // Tablet
+  @media (max-width: 992px) {
+    margin: 1.5rem 15px;
+    width: calc(100% - 30px);
+  }
+
+  // Mobile
+  @media (max-width: 768px) {
+    margin: 1rem 15px;
+    width: calc(100% - 30px);
+    border-radius: 12px;
+
+    &:hover {
+      transform: none;
+    }
+  }
+
+  // Small Mobile
+  @media (max-width: 480px) {
+    margin: 0.75rem 15px;
+    width: calc(100% - 30px);
+  }
+}
+
+// History Search
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mb-3 {
+  margin: 15px;
+  width: calc(100% - 30px);
+  box-sizing: border-box;
+
+  animation: fadeSlideUp 0.5s ease-out;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 768px) {
+    margin: 15px;
+    width: calc(100% - 30px);
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+
+
+
+
 // ---- Naya Class for Side-by-Side Inputs ---------------------------------
 // Is class ko apne HTML me primary/secondary keyword wale div par lagana
 .cf-form-grid {
@@ -291,7 +383,14 @@
 }
 
 //dashbord last eliment scss code here 
-
+.cf-tabs {
+  &.mb-3.flex-wrap.nav.nav-pills {
+    padding-left: 15px;
+    padding-right: 15px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
 
 
 // ---- Buttons (Original) ------------------------------------------------

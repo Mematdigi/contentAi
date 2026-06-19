@@ -5,6 +5,9 @@ import { Form, Row, Col, Button, Alert } from 'react-bootstrap';
 import toast from 'react-hot-toast';
 import { generateArticleThunk, setPipelineProgress } from '../store/slices/articleSlice';
 
+// 🟢 NEW UPDATE: Sidebar का वर्ड काउंट अपडेट करने वाला एक्शन इम्पोर्ट किया
+import { updateUserWords } from '../store/slices/authSlice';
+
 const TONES = ['Professional', 'Casual', 'Friendly', 'Persuasive', 'Witty', 'Academic'];
 const LANGUAGES = ['English', 'Hindi', 'Spanish', 'French', 'German', 'Portuguese', 'Italian'];
 const ARTICLE_TYPES = ['Blog post', 'How-to', 'Listicle', 'Comparison', 'Review', 'News', 'Product description'];
@@ -79,7 +82,7 @@ export default function Generator() {
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  // Simulate visual progress while server works (real progress requires SSE/WS — kept simple here)
+  // Simulate visual progress while server works
   useEffect(() => {
     if (!generating) return;
     let i = 0;
@@ -104,7 +107,17 @@ export default function Generator() {
       return;
     }
     try {
-      const article = await dispatch(generateArticleThunk(form)).unwrap();
+      // 1. Thunk से रिस्पॉन्स मंगाया (अब इसमें article और newWordsUsed दोनों सुरक्षित आएंगे)
+      const response = await dispatch(generateArticleThunk(form)).unwrap();
+      
+      // 2. सेफ तरीके से आर्टिकल ऑब्जेक्ट निकाला
+      const article = response?.article || response;
+
+      // 🟢 NEW UPDATE: नया वर्ड काउंट मिलते ही तुरंत Sidebar State (authSlice) को अपडेट किया
+      if (response && response.newWordsUsed !== undefined) {
+        dispatch(updateUserWords(response.newWordsUsed));
+      }
+
       toast.success('Article generated!');
       navigate(`/articles/${article._id}`);
     } catch (err) {

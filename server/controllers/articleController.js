@@ -116,11 +116,15 @@ const generateArticle = asyncHandler(async (req, res) => {
     status: 'completed',
   });
 
-  // Update plan usage
+  // Update plan usage in database
   req.user.wordsUsed += wordCount;
   await req.user.save();
 
-  res.status(201).json({ article });
+  // 🟢 MAIN FIX: Send BOTH the article and the updated newWordsUsed back to frontend
+  res.status(201).json({ 
+    article,
+    newWordsUsed: req.user.wordsUsed 
+  });
 });
 
 // @desc   List articles

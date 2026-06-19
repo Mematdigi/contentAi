@@ -293,7 +293,7 @@ export default function Tools() {
             </Nav.Item>
           ))}
         </Nav>
-        <div className="cf-card">
+        <div className="cf-body">
           <Tab.Content>
             {TABS.map((t) => (
               <Tab.Pane key={t.key} eventKey={t.key}>{t.component}</Tab.Pane>

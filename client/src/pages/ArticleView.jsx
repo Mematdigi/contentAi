@@ -10,7 +10,7 @@ import {
   clearCurrent,
 } from '../store/slices/articleSlice';
 
-// Tiny markdown → HTML converter (intentionally minimal — no dependency)
+// Tiny markdown → HTML converter
 function mdToHtml(md = '') {
   if (!md) return '';
   const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -49,7 +49,6 @@ function mdToHtml(md = '') {
   }
   closeLists();
   let html = out.join('\n');
-  // inline emphasis
   html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
   html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -110,7 +109,7 @@ export default function ArticleView() {
   };
 
   const handleDelete = async () => {
-    if (!confirm('Delete this article? This cannot be undone.')) return;
+    if (!window.confirm('Delete this article? This cannot be undone.')) return;
     try {
       await dispatch(deleteArticleThunk(id)).unwrap();
       toast.success('Deleted.');
@@ -245,8 +244,8 @@ export default function ArticleView() {
         </Col>
       </Row>
 
-      <Row className="g-3">
-        <Col xs={12} lg={8}>
+      <Row className="g-3 mb-4">
+        <Col xs={12}>
           <div className="cf-card">
             <Tab.Container activeKey={activeTab} onSelect={(k) => setActiveTab(k)}>
               <Nav variant="tabs" className="mb-3">
@@ -335,10 +334,11 @@ export default function ArticleView() {
             </Tab.Container>
           </div>
         </Col>
+      </Row>
 
-        <Col xs={12} lg={4}>
-          {/* Smart suggestions */}
-          <div className="cf-card mb-3">
+      <Row className="g-3 align-items-stretch">
+        <Col xs={12} lg={6}>
+          <div className="cf-card h-100">
             <h2 className="h6 mb-3">
               <i className="bi bi-lightbulb me-1 text-warning" /> Enhance your article
             </h2>
@@ -350,29 +350,30 @@ export default function ArticleView() {
                   <li key={i} className="suggestion-list__item">
                     <span className={`badge-type badge-type--${s.type}`}>{s.type}</span>
                     <div className="suggestion-list__body">
-                      <div className="suggestion-list__text">{s.text}</div>
-                      {s.detail && <div className="suggestion-list__detail">{s.detail}</div>}
+                      <div className="suggestion-list__text text-break">{s.text}</div>
+                      {s.detail && <div className="suggestion-list__detail text-break">{s.detail}</div>}
                     </div>
                   </li>
                 ))}
               </ul>
             )}
           </div>
+        </Col>
 
-          {/* Sources */}
-          <div className="cf-card">
+        <Col xs={12} lg={6}>
+          <div className="cf-card h-100">
             <h2 className="h6 mb-3"><i className="bi bi-globe2 me-1" /> Sources analyzed</h2>
             {(current.sources || []).length === 0 ? (
               <div className="text-muted small">No external sources were used.</div>
             ) : (
               <ul className="source-list">
                 {current.sources.map((src, i) => (
-                  <li key={i}>
-                    <a href={src.url} target="_blank" rel="noreferrer noopener">
+                  <li key={i} className="mb-2">
+                    <a href={src.url} target="_blank" rel="noreferrer noopener" className="d-block text-break">
                       <strong>{src.title || src.url}</strong>
-                      <div className="text-muted small">{src.url}</div>
+                      <div className="text-muted small text-break">{src.url}</div>
                     </a>
-                    {src.note && <p className="text-muted small mt-1 mb-0">{src.note}</p>}
+                    {src.note && <p className="text-muted small mt-1 mb-0 text-break">{src.note}</p>}
                   </li>
                 ))}
               </ul>

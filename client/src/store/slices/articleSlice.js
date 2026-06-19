@@ -16,7 +16,8 @@ export const generateArticleThunk = createAsyncThunk(
   async (payload, { rejectWithValue }) => {
     try {
       const { data } = await api.post('/articles/generate', payload);
-      return data.article;
+      // 🟢 NEW UPDATE: Return the whole data object so it contains both 'article' and 'newWordsUsed'
+      return data; 
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || 'Generation failed');
     }
@@ -88,10 +89,15 @@ const articleSlice = createSlice({
         state.generating = true;
         state.error = null;
       })
+      // 🟢 NEW UPDATE: Handled the new payload structure safely
       .addCase(generateArticleThunk.fulfilled, (state, action) => {
         state.generating = false;
-        state.current = action.payload;
-        state.items = [action.payload, ...state.items];
+        
+        // Extract the article from the payload object
+        const article = action.payload?.article || action.payload;
+        
+        state.current = article;
+        state.items = [article, ...state.items];
       })
       .addCase(generateArticleThunk.rejected, (state, action) => {
         state.generating = false;
